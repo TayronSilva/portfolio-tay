@@ -34,6 +34,9 @@ async function sendContactEmail(data: {
     port: parseInt(process.env.SMTP_PORT || "587"),
     secure: process.env.SMTP_SECURE === "true",
     auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS },
+    connectionTimeout: 8000,
+    greetingTimeout: 8000,
+    socketTimeout: 8000,
   });
 
   const safeName = singleLine(data.name);
@@ -85,7 +88,9 @@ export default async function handler(req: Req, res: Res) {
       return res.status(200).json({ success: true });
     } catch (error) {
       console.error("[Contact] Failed to send message:", error);
-      return res.status(500).json({ error: "Não consegui enviar agora. Tente novamente." });
+      return res.status(502).json({
+        error: "Não consegui enviar por aqui. Me chama direto em ttayronne.dev@gmail.com.",
+      });
     }
   }
 
