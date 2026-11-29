@@ -1,5 +1,5 @@
 import mongoose from "mongoose";
-import { User, ContactSubmission } from "./models";
+import { User, ContactSubmission, type IUser } from "./models";
 import { ENV } from './_core/env';
 
 let isConnected = false;
@@ -66,17 +66,17 @@ export async function upsertUser(userData: any): Promise<void> {
     if (userData.role !== undefined) update.role = userData.role;
     else if (userData.openId === ENV.ownerOpenId) update.role = 'admin';
 
-    await User.findOneAndUpdate({ openId: userData.openId }, { $set: update }, { upsert: true });
+    await User.findOneAndUpdate({ openId: userData.openId }, { $set: update }, { upsert: true }).lean();
   } catch (error) {
     console.error("[Database] upsertUser failed:", error);
     throw error;
   }
 }
 
-export async function getUserByOpenId(openId: string) {
+export async function getUserByOpenId(openId: string): Promise<IUser | null> {
   const db = await getDb();
-  if (!db) return undefined;
-  return User.findOne({ openId }).lean();
+  if (!db) return null;
+  return User.findOne({ openId }).lean<IUser>();
 }
 
 export async function insertContactSubmission(data: any) {

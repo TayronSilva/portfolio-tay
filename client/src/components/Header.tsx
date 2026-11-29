@@ -1,155 +1,109 @@
-import { Menu, X, Sun, Moon } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useState } from "react";
+import { ArrowUpRight, Menu, Moon, Sun, X } from "lucide-react";
+import { useTheme } from "@/contexts/ThemeContext";
+import { cn } from "@/lib/utils";
 
-/**
- * Header Component - Navegação Sidebar
- * Design: Minimalismo Técnico
- * - Sidebar fixa à esquerda em desktop
- * - Menu hambúrguer em mobile
- * - Navegação limpa e funcional
- */
+const navItems = [
+  { label: "Sobre", href: "#about" },
+  { label: "Stack", href: "#stack" },
+  { label: "Projetos", href: "#projects" },
+  { label: "Contato", href: "#contact" },
+];
 
 export default function Header() {
-  const [isDark, setIsDark] = useState(false);
+  const { theme, toggleTheme } = useTheme();
   const [isOpen, setIsOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
-    const savedTheme = localStorage.getItem('theme');
-    if (savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-      setIsDark(true);
-      document.documentElement.classList.add('dark');
-    }
+    const onScroll = () => setScrolled(window.scrollY > 16);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  const toggleTheme = () => {
-    const newDark = !isDark;
-    setIsDark(newDark);
-    if (newDark) {
-      document.documentElement.classList.add('dark');
-      localStorage.setItem('theme', 'dark');
-    } else {
-      document.documentElement.classList.remove('dark');
-      localStorage.setItem('theme', 'light');
-    }
-  };
-
-  const navItems = [
-    { label: 'Sobre', href: '#about' },
-    { label: 'Habilidades', href: '#skills' },
-    { label: 'Projetos', href: '#projects' },
-    { label: 'Experiência', href: '#experience' },
-    { label: 'Contato', href: '#contact' },
-  ];
-
   return (
-    <>
-      {/* Sidebar - Desktop */}
-      <nav className="hidden md:fixed md:left-0 md:top-0 md:h-screen md:w-64 md:bg-background md:border-r md:border-border md:flex md:flex-col md:p-8 md:z-40">
-        <div className="mb-12">
-          <h1 className="font-serif text-2xl font-bold text-foreground">
-            Tayronne
-            <span className="text-primary"> Silva</span>
-          </h1>
-          <p className="text-sm text-muted-foreground mt-2">
-            Desenvolvedor Backend
-            <br />
-            Java & Spring Boot
-          </p>
-          <button
-            onClick={toggleTheme}
-            className="mt-6 flex items-center gap-2 px-4 py-2 rounded-lg bg-secondary text-foreground hover:bg-secondary/80 transition-colors"
-          >
-            {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
-            <span className="text-xs font-medium">{isDark ? 'Tema Claro' : 'Tema Escuro'}</span>
-          </button>
-        </div>
+    <header className="fixed inset-x-0 top-0 z-50">
+      <div className="mx-auto w-full max-w-6xl px-4 md:px-8">
+        <div
+          className={cn(
+            "mt-3 flex items-center justify-between gap-3 rounded-full border px-3 py-2 transition-all duration-300 md:px-5",
+            scrolled || isOpen
+              ? "border-border bg-background/85 backdrop-blur-xl"
+              : "border-transparent bg-transparent"
+          )}
+        >
+          <a href="#top" className="flex items-center gap-2.5">
+            <span className="grid h-8 w-8 place-items-center rounded-lg bg-primary font-mono text-[12px] font-semibold text-primary-foreground">
+              TS
+            </span>
+            <span className="hidden font-display text-sm font-medium sm:block">
+              Tayronne Silva
+            </span>
+          </a>
 
-        <ul className="space-y-6 flex-1">
-          {navItems.map((item) => (
-            <li key={item.href}>
+          <nav className="hidden items-center gap-7 md:flex">
+            {navItems.map((item) => (
               <a
+                key={item.href}
                 href={item.href}
-                className="nav-link text-foreground hover:text-primary transition-colors"
+                className="font-mono text-[11px] uppercase tracking-[0.18em] text-muted-foreground transition-colors hover:text-foreground"
               >
                 {item.label}
               </a>
-            </li>
-          ))}
-        </ul>
+            ))}
+          </nav>
 
-        <div className="border-t border-border pt-6">
-          <p className="text-xs text-muted-foreground">
-            Mesquita, Rio de Janeiro
-          </p>
-          <div className="flex gap-4 mt-4">
-            <a
-              href="https://github.com/TayronSilva"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-muted-foreground hover:text-primary transition-colors text-sm"
-            >
-              GitHub
-            </a>
-            <a
-              href="https://www.linkedin.com/in/tayronne-silva/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-muted-foreground hover:text-primary transition-colors text-sm"
-            >
-              LinkedIn
-            </a>
-          </div>
-        </div>
-      </nav>
-
-      {/* Mobile Header */}
-      <header className="md:hidden fixed top-0 left-0 right-0 bg-background border-b border-border z-50">
-        <div className="flex items-center justify-between p-4">
-          <h1 className="font-serif text-lg font-bold text-foreground">
-            Tayronne<span className="text-primary">Silva</span>
-          </h1>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1">
             <button
+              type="button"
               onClick={toggleTheme}
-              className="p-2 hover:bg-secondary rounded-lg transition-colors"
+              aria-label={theme === "dark" ? "Ativar tema claro" : "Ativar tema escuro"}
+              className="grid h-9 w-9 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
             >
-              {isDark ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
-            </button>
-            <button
-              onClick={() => setIsOpen(!isOpen)}
-              className="p-2 hover:bg-secondary rounded-lg transition-colors"
-            >
-              {isOpen ? (
-                <X className="w-5 h-5" />
+              {theme === "dark" ? (
+                <Sun className="h-4 w-4" />
               ) : (
-                <Menu className="w-5 h-5" />
+                <Moon className="h-4 w-4" />
               )}
             </button>
+
+            <a
+              href="#contact"
+              className="hidden items-center gap-1.5 rounded-full bg-primary px-4 py-2 font-mono text-[11px] uppercase tracking-[0.14em] text-primary-foreground transition-opacity hover:opacity-90 sm:flex"
+            >
+              Conversar
+              <ArrowUpRight className="h-3.5 w-3.5" />
+            </a>
+
+            <button
+              type="button"
+              onClick={() => setIsOpen((open) => !open)}
+              aria-label="Abrir menu"
+              aria-expanded={isOpen}
+              className="grid h-9 w-9 place-items-center rounded-full text-foreground transition-colors hover:bg-secondary md:hidden"
+            >
+              {isOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            </button>
           </div>
         </div>
 
-        {/* Mobile Menu */}
         {isOpen && (
-          <nav className="bg-card border-t border-border">
-            <ul className="flex flex-col">
-              {navItems.map((item) => (
-                <li key={item.href}>
-                  <a
-                    href={item.href}
-                    onClick={() => setIsOpen(false)}
-                    className="block px-4 py-3 text-foreground hover:bg-secondary hover:text-primary transition-colors border-b border-border last:border-b-0"
-                  >
-                    {item.label}
-                  </a>
-                </li>
-              ))}
-            </ul>
+          <nav className="mt-2 overflow-hidden rounded-2xl border border-border bg-card p-2 md:hidden">
+            {navItems.map((item) => (
+              <a
+                key={item.href}
+                href={item.href}
+                onClick={() => setIsOpen(false)}
+                className="flex items-center justify-between rounded-xl px-4 py-3 font-mono text-xs uppercase tracking-[0.16em] text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+              >
+                {item.label}
+                <ArrowUpRight className="h-3.5 w-3.5" />
+              </a>
+            ))}
           </nav>
         )}
-      </header>
-
-      {/* Spacer for mobile */}
-      <div className="md:hidden h-16" />
-    </>
+      </div>
+    </header>
   );
 }

@@ -14,7 +14,7 @@ export async function createContext(
   let user: IUser | null = null;
 
   try {
-    user = await sdk.authenticateRequest(opts.req) as IUser;
+    user = await sdk.authenticateRequest(opts.req);
   } catch (error) {
     // Authentication is optional for public procedures.
     user = null;

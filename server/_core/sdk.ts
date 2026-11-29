@@ -3,7 +3,7 @@ import { ForbiddenError } from "@shared/_core/errors";
 import { parse as parseCookieHeader } from "cookie";
 import type { Request } from "express";
 import { SignJWT, jwtVerify } from "jose";
-import type { User } from "../../drizzle/schema";
+import type { IUser } from "../models";
 import * as db from "../db";
 import { ENV } from "./env";
 
@@ -67,7 +67,7 @@ class SDKServer {
     }
   }
 
-  async authenticateRequest(req: Request): Promise<User> {
+  async authenticateRequest(req: Request): Promise<IUser> {
     const cookieHeader = req.headers.cookie;
     if (!cookieHeader) throw ForbiddenError("Missing cookies");
 
