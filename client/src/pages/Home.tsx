@@ -1,6 +1,5 @@
 import Header from "@/components/Header";
 import { Button } from "@/components/ui/button";
-import { trpc } from "@/lib/trpc";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -119,8 +118,6 @@ export default function Home() {
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const submitContactMutation = trpc.contact.submit.useMutation();
-
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
     setFormData(prev => ({ ...prev, [name]: value }));
@@ -136,17 +133,23 @@ export default function Home() {
 
     setIsSubmitting(true);
     try {
-      await submitContactMutation.mutateAsync({
-        name: formData.name,
-        email: formData.email,
-        subject: formData.subject,
-        message: formData.message,
+      const response = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(formData),
       });
+
+      if (!response.ok) {
+        const data = await response.json().catch(() => null);
+        throw new Error(data?.error || "Falha ao enviar");
+      }
 
       toast.success("Mensagem enviada. Obrigado pelo contato!");
       setFormData({ name: "", email: "", subject: "", message: "" });
     } catch (error) {
-      toast.error("Não consegui enviar agora. Tente novamente.");
+      toast.error(
+        error instanceof Error ? error.message : "Não consegui enviar agora. Tente novamente."
+      );
       console.error(error);
     } finally {
       setIsSubmitting(false);
