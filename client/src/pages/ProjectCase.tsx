@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ArrowLeft, ArrowUpRight, Github, Globe, ZoomIn } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, Check, Copy, Github, Globe, ZoomIn } from "lucide-react";
 import { Link, useParams } from "wouter";
 import Header from "@/components/Header";
 import ImageLightbox from "@/components/ImageLightbox";
@@ -137,6 +137,83 @@ function ProjectHeader({ project }: { project: Project }) {
   );
 }
 
+function useCopy(value: string) {
+  const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    if (!copied) return;
+    const timer = window.setTimeout(() => setCopied(false), 1600);
+    return () => window.clearTimeout(timer);
+  }, [copied]);
+
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(value);
+      setCopied(true);
+    } catch {
+      // Clipboard bloqueado: o valor continua selecionável na tela.
+    }
+  };
+
+  return { copied, copy };
+}
+
+function CopyMark({ copied }: { copied: boolean }) {
+  return copied ? (
+    <Check className="h-3.5 w-3.5 text-brand" aria-hidden="true" />
+  ) : (
+    <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+  );
+}
+
+function DemoAccount({ label, value }: { label: string; value: string }) {
+  const { copied, copy } = useCopy(value);
+
+  return (
+    <button
+      type="button"
+      onClick={copy}
+      aria-label={copied ? `${label} copiado` : `Copiar e-mail da conta ${label}`}
+      className="group flex items-center justify-between gap-3 rounded-xl border border-border/80 bg-background/60 px-3.5 py-2.5 text-left transition-colors hover:border-brand/50 hover:bg-background"
+    >
+      <span className="min-w-0">
+        <span className="block font-mono text-[9px] uppercase tracking-[0.16em] text-muted-foreground">
+          {label}
+        </span>
+        <span className="mt-1 block break-all font-mono text-[11.5px] leading-snug text-foreground">
+          {value}
+        </span>
+      </span>
+      <span className="shrink-0 text-muted-foreground transition-colors group-hover:text-brand">
+        <CopyMark copied={copied} />
+      </span>
+    </button>
+  );
+}
+
+function DemoPassword({ value }: { value: string }) {
+  const { copied, copy } = useCopy(value);
+
+  return (
+    <div className="mt-5 flex items-center justify-between gap-3 rounded-xl border border-brand/35 bg-background/70 px-3.5 py-2.5">
+      <div className="min-w-0">
+        <p className="font-mono text-[9px] uppercase tracking-[0.16em] text-brand">
+          Senha (todas as contas)
+        </p>
+        <p className="mt-1 break-all font-mono text-[11.5px] leading-snug text-foreground">{value}</p>
+      </div>
+      <button
+        type="button"
+        onClick={copy}
+        aria-label={copied ? "Senha copiada" : "Copiar senha das contas"}
+        className="shrink-0 text-brand/70 transition-colors hover:text-brand"
+      >
+        <CopyMark copied={copied} />
+      </button>
+    </div>
+  );
+}
+
 function Shot({
   src,
   alt,
@@ -249,16 +326,12 @@ export default function ProjectCase() {
               <p className="mt-2 max-w-3xl text-sm leading-relaxed text-muted-foreground">
                 {study.demo.note}
               </p>
-              <dl className="mt-4 grid gap-x-8 gap-y-2 sm:grid-cols-2 lg:grid-cols-3">
-                {study.demo.credentials.map((cred) => (
-                  <div key={cred.label} className="flex items-baseline justify-between gap-3 border-b border-border/70 pb-1.5">
-                    <dt className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
-                      {cred.label}
-                    </dt>
-                    <dd className="font-mono text-[11px] text-foreground">{cred.value}</dd>
-                  </div>
+              {study.demo.password ? <DemoPassword value={study.demo.password} /> : null}
+              <div className="mt-2 grid gap-2 sm:grid-cols-2">
+                {study.demo.accounts.map((account) => (
+                  <DemoAccount key={account.value} label={account.label} value={account.value} />
                 ))}
-              </dl>
+              </div>
             </div>
           </section>
         ) : null}

@@ -17,7 +17,11 @@ export interface ProjectCase {
   openPoints?: string[];
   links: { label: string; href: string }[];
   images?: ProjectImage[];
-  demo?: { note: string; credentials: { label: string; value: string }[] };
+  demo?: {
+    note: string;
+    accounts: { label: string; value: string }[];
+    password?: string;
+  };
 }
 
 export interface Project {
@@ -102,7 +106,7 @@ export const projects: Project[] = [
     description:
       "Bot e scraper que capturam vagas de tecnologia em portais (MeuPadrinho, Remotar, Gupy), deduplicam no MongoDB e enviam notificações formatadas no Discord da comunidade Juninhos, onde atuo voluntariamente. Arquitetura em monorepo (bot, API e worker de scraping) com deploy no Render.",
     stack: ["Node.js", "TypeScript", "Discord.js", "MongoDB", "Express", "Cheerio", "Docker"],
-    href: "https://github.com/comunidade-juninhos/vagas-bot",
+    href: null,
     case: {
       problem:
         "Na comunidade Juninhos, as vagas de tecnologia chegavam dispersas por vários portais e grupos. Muita gente perdia oportunidade por não estar no lugar certo na hora certa, e ninguém tinha tempo de monitorar tudo manualmente.",
@@ -115,9 +119,7 @@ export const projects: Project[] = [
         "Deduplicação por chave estável evita spam no canal e economiza chamadas ao Discord.",
         "Separar bot, API e worker em processos distintos simplifica deploy e escala.",
       ],
-      links: [
-        { label: "Repositório", href: "https://github.com/comunidade-juninhos/vagas-bot" },
-      ],
+      links: [],
     },
   },
   {
@@ -184,13 +186,13 @@ export const projects: Project[] = [
       ],
       demo: {
         note: "Ambiente de demonstração com dados fictícios. Entre com uma das contas abaixo — se a visão geral aparecer quase vazia, troque a instituição no seletor do topo para Universidade Claritas.",
-        credentials: [
+        accounts: [
           { label: "Admin", value: "admin@claritas.app" },
           { label: "Financeiro", value: "financeiro@claritas.edu.br" },
           { label: "Comitê", value: "comite@claritas.edu.br" },
           { label: "Aluno", value: "aluno1@claritas.edu.br" },
-          { label: "Senha (todas)", value: "claritas123" },
         ],
+        password: "claritas123",
       },
       images: [
         {
