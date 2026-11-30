@@ -9,20 +9,24 @@ Este é o meu portfólio pessoal, desenvolvido para apresentar meus projetos e h
 
 ## ✉️ Formulário de contato
 
-O formulário chama `POST /api/contact`, que envia o e-mail por SMTP (`api/[...path].ts`).
-Para funcionar em produção, configure na Vercel:
+O formulário chama `POST /api/contact` (`api/[...path].ts`), que tenta enviar nesta ordem:
 
-| Variável | Exemplo |
+1. **API de e-mail (Resend)** — basta `RESEND_API_KEY`.
+2. **SMTP** — usa `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` e `SMTP_SECURE`.
+
+| Variável | Para que serve |
 | --- | --- |
-| `SMTP_HOST` | `smtp.gmail.com` |
-| `SMTP_PORT` | `587` |
-| `SMTP_USER` | `ttayronne.dev@gmail.com` |
-| `SMTP_PASS` | senha de app do Gmail |
-| `SMTP_SECURE` | `false` |
+| `RESEND_API_KEY` | chave de envio do Resend (recomendado: não guarda senha de e-mail) |
+| `CONTACT_FROM` | remetente exibido (padrão: `onboarding@resend.dev`) |
 | `OWNER_EMAIL` | e-mail que recebe as mensagens |
+| `SMTP_*` | alternativa por SMTP, exige senha de app válida |
 
-Sem essas variáveis a API responde 502 e o site abre o cliente de e-mail do visitante
-com a mensagem já preenchida — nenhuma mensagem fica sem caminho de envio.
+Sem nenhum provedor configurado a API responde 502 e o site abre o cliente de e-mail do
+visitante com a mensagem já preenchida — nenhuma mensagem fica sem caminho de envio.
+
+> No modo de teste do Resend (remetente `onboarding@resend.dev`, sem domínio verificado),
+o envio só é entregue para o e-mail dono da conta — que aqui é o próprio `OWNER_EMAIL`.
+Para responder a qualquer destinatário, verifique um domínio no Resend e ajuste `CONTACT_FROM`.
 
 ---
 *Este é um projeto em constante evolução.*
