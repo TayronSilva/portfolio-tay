@@ -1,7 +1,8 @@
-import { useEffect } from "react";
-import { ArrowLeft, ArrowUpRight, Github, Globe } from "lucide-react";
+import { useEffect, useState } from "react";
+import { ArrowLeft, ArrowUpRight, Github, Globe, ZoomIn } from "lucide-react";
 import { Link, useParams } from "wouter";
 import Header from "@/components/Header";
+import ImageLightbox from "@/components/ImageLightbox";
 import { Button } from "@/components/ui/button";
 import { projects, type Project } from "@/data/projects";
 
@@ -136,10 +137,31 @@ function ProjectHeader({ project }: { project: Project }) {
   );
 }
 
-function Shot({ src, alt, caption }: { src: string; alt: string; caption: string }) {
+function Shot({
+  src,
+  alt,
+  caption,
+  onOpen,
+}: {
+  src: string;
+  alt: string;
+  caption: string;
+  onOpen: () => void;
+}) {
   return (
-    <figure className="overflow-hidden rounded-xl border border-border bg-card">
-      <img src={src} alt={alt} loading="lazy" className="block w-full" />
+    <figure className="group overflow-hidden rounded-xl border border-border bg-card transition-colors hover:border-brand/45">
+      <button
+        type="button"
+        onClick={onOpen}
+        aria-label={`Ampliar imagem: ${caption}`}
+        className="relative block w-full cursor-zoom-in"
+      >
+        <img src={src} alt={alt} loading="lazy" className="block w-full" />
+        <span className="pointer-events-none absolute right-2 top-2 inline-flex items-center gap-1 rounded-md border border-border bg-background/85 px-1.5 py-1 font-mono text-[9px] uppercase tracking-[0.12em] text-muted-foreground transition-colors group-hover:border-brand/50 group-hover:text-brand md:opacity-0 md:transition-opacity md:group-hover:opacity-100">
+          <ZoomIn className="h-3 w-3" />
+          Ampliar
+        </span>
+      </button>
       <figcaption className="border-t border-border px-4 py-3 text-sm leading-relaxed text-muted-foreground">
         {caption}
       </figcaption>
@@ -151,6 +173,7 @@ export default function ProjectCase() {
   const params = useParams<{ slug: string }>();
   const project = projects.find((p) => p.slug === params.slug);
   useScrollToTop(params.slug);
+  const [openImage, setOpenImage] = useState<number | null>(null);
 
   if (!project) {
     return (
@@ -175,7 +198,8 @@ export default function ProjectCase() {
   }
 
   const { case: study } = project;
-  const [cover, ...gallery] = study.images ?? [];
+  const images = study.images ?? [];
+  const [cover, ...gallery] = images;
 
   const sections = [
     { id: "problema", label: "O problema", index: "01" },
@@ -202,7 +226,12 @@ export default function ProjectCase() {
 
         {cover ? (
           <section className="mx-auto w-full max-w-6xl px-5 pt-10 md:px-8 md:pt-12">
-            <Shot src={cover.src} alt={cover.alt} caption={cover.caption} />
+            <Shot
+              src={cover.src}
+              alt={cover.alt}
+              caption={cover.caption}
+              onOpen={() => setOpenImage(0)}
+            />
           </section>
         ) : null}
 
@@ -310,14 +339,20 @@ export default function ProjectCase() {
 
               {cover ? (
                 <Section id="telas" index={study.flow ? "05" : "04"} title="Telas">
+                  <p className="mb-5 max-w-2xl text-sm leading-relaxed text-muted-foreground">
+                    Clique em qualquer tela para abrir em tela cheia — dá para ver no tamanho real e
+                    navegar com as setas do teclado.
+                  </p>
                   <div className="grid gap-5 sm:grid-cols-2">
-                    {gallery.map((image) => (
-                      <Shot
-                        key={image.src}
-                        src={image.src}
-                        alt={image.alt}
-                        caption={image.caption}
-                      />
+                    {gallery.map((image, i) => (
+                      <div key={image.src} className={i === 0 ? "sm:col-span-2" : undefined}>
+                        <Shot
+                          src={image.src}
+                          alt={image.alt}
+                          caption={image.caption}
+                          onOpen={() => setOpenImage(i + 1)}
+                        />
+                      </div>
                     ))}
                   </div>
                 </Section>
@@ -414,6 +449,15 @@ export default function ProjectCase() {
           </Link>
         </div>
       </footer>
+
+      {openImage !== null && images[openImage] ? (
+        <ImageLightbox
+          images={images}
+          index={openImage}
+          onChange={setOpenImage}
+          onClose={() => setOpenImage(null)}
+        />
+      ) : null}
     </div>
   );
 }

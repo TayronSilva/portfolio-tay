@@ -63,6 +63,32 @@ export const projects: Project[] = [
       links: [
         { label: "Repositório (legacy)", href: "https://github.com/TayronSilva/TransVeiculos-Legacy" },
       ],
+      images: [
+        {
+          src: "/shots/transveiculos-dashboard.png",
+          alt: "Dashboard do TransVeículos com totais de frotas, motoristas e entregas, ações rápidas e atalhos de cadastro",
+          caption:
+            "Dashboard: visão geral da operação e atalhos de cadastro — aqui com uma conta recém-criada, ainda sem frotas.",
+        },
+        {
+          src: "/shots/transveiculos-login.png",
+          alt: "Tela de login do TransVeículos com campos de CNPJ e senha",
+          caption:
+            "Login por CNPJ: cada empresa entra com a própria conta e enxerga apenas os próprios dados.",
+        },
+        {
+          src: "/shots/transveiculos-frota1.png",
+          alt: "Formulário de cadastro de frota com tipo, marca/modelo, placa, cor e ano do veículo",
+          caption:
+            "Cadastro de veículo: dados básicos da frota, validados no backend antes de gravar no MySQL.",
+        },
+        {
+          src: "/shots/transveiculos-frota2.png",
+          alt: "Segunda parte do formulário de frota com IPVA, seguro, licenciamento, DPvat, aluguel e vencimento da documentação",
+          caption:
+            "Documentação e custos: IPVA, seguro, licenciamento e vencimento, cada um com status calculado.",
+        },
+      ],
     },
   },
   {
