@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { ArrowUpRight, Menu, Moon, Sun, X } from "lucide-react";
+import { Link, useLocation } from "wouter";
 import { useTheme } from "@/contexts/ThemeContext";
 import { cn } from "@/lib/utils";
 
@@ -10,8 +11,42 @@ const navItems = [
   { label: "Contato", href: "#contact" },
 ];
 
+/**
+ * Na home, âncora rola a própria página. Em qualquer outra rota (cases),
+ * o link precisa voltar para a home e só então cair na seção.
+ */
+function SectionLink({
+  href,
+  className,
+  onClick,
+  children,
+}: {
+  href: string;
+  className?: string;
+  onClick?: () => void;
+  children: React.ReactNode;
+}) {
+  const [location] = useLocation();
+
+  if (location === "/") {
+    return (
+      <a href={href} className={className} onClick={onClick}>
+        {children}
+      </a>
+    );
+  }
+
+  return (
+    <Link href={`/${href}`} className={className} onClick={onClick}>
+      {children}
+    </Link>
+  );
+}
+
 export default function Header() {
   const { theme, toggleTheme } = useTheme();
+  const [location] = useLocation();
+  const isHome = location === "/";
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
@@ -33,24 +68,35 @@ export default function Header() {
               : "border-transparent bg-transparent"
           )}
         >
-          <a href="#top" className="flex items-center gap-2.5">
-            <span className="grid h-8 w-8 place-items-center rounded-lg bg-primary font-mono text-[12px] font-semibold text-primary-foreground">
-              TS
-            </span>
-            <span className="hidden font-display text-sm font-medium sm:block">
-              Tayronne Silva
-            </span>
-          </a>
+          {isHome ? (
+            <a href="#top" className="flex items-center gap-2.5">
+              <span className="grid h-8 w-8 place-items-center rounded-lg bg-primary font-mono text-[12px] font-semibold text-primary-foreground">
+                TS
+              </span>
+              <span className="hidden font-display text-sm font-medium sm:block">
+                Tayronne Silva
+              </span>
+            </a>
+          ) : (
+            <Link href="/" className="flex items-center gap-2.5" aria-label="Tayronne Silva — início">
+              <span className="grid h-8 w-8 place-items-center rounded-lg bg-primary font-mono text-[12px] font-semibold text-primary-foreground">
+                TS
+              </span>
+              <span className="hidden font-display text-sm font-medium sm:block">
+                Tayronne Silva
+              </span>
+            </Link>
+          )}
 
           <nav className="hidden items-center gap-7 md:flex">
             {navItems.map((item) => (
-              <a
+              <SectionLink
                 key={item.href}
                 href={item.href}
                 className="font-mono text-[11px] uppercase tracking-[0.18em] text-muted-foreground transition-colors hover:text-foreground"
               >
                 {item.label}
-              </a>
+              </SectionLink>
             ))}
           </nav>
 
@@ -68,13 +114,13 @@ export default function Header() {
               )}
             </button>
 
-            <a
+            <SectionLink
               href="#contact"
               className="hidden items-center gap-1.5 rounded-full bg-primary px-4 py-2 font-mono text-[11px] uppercase tracking-[0.14em] text-primary-foreground transition-opacity hover:opacity-90 sm:flex"
             >
               Conversar
               <ArrowUpRight className="h-3.5 w-3.5" />
-            </a>
+            </SectionLink>
 
             <button
               type="button"
@@ -91,7 +137,7 @@ export default function Header() {
         {isOpen && (
           <nav className="mt-2 overflow-hidden rounded-2xl border border-border bg-card p-2 md:hidden">
             {navItems.map((item) => (
-              <a
+              <SectionLink
                 key={item.href}
                 href={item.href}
                 onClick={() => setIsOpen(false)}
@@ -99,7 +145,7 @@ export default function Header() {
               >
                 {item.label}
                 <ArrowUpRight className="h-3.5 w-3.5" />
-              </a>
+              </SectionLink>
             ))}
           </nav>
         )}

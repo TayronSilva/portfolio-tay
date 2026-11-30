@@ -7,13 +7,14 @@ import {
   Database,
   Download,
   Github,
+  Globe,
   Linkedin,
   Mail,
   MapPin,
   Wrench,
 } from "lucide-react";
 import { Link } from "wouter";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { projects } from "@/data/projects";
 
@@ -118,6 +119,16 @@ export default function Home() {
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  // Vindo de um case (/projetos/x) para /#contato, o wouter troca a rota sem
+  // rolar até a âncora — resolve aqui, depois que a página montou.
+  useEffect(() => {
+    const id = window.location.hash.slice(1);
+    if (!id) return;
+    const target = document.getElementById(id);
+    if (!target) return;
+    requestAnimationFrame(() => target.scrollIntoView({ block: "start" }));
+  }, []);
+
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
     setFormData(prev => ({ ...prev, [name]: value }));
@@ -147,9 +158,15 @@ export default function Home() {
       toast.success("Mensagem enviada. Obrigado pelo contato!");
       setFormData({ name: "", email: "", subject: "", message: "" });
     } catch (error) {
-      toast.error(
-        error instanceof Error ? error.message : "Não consegui enviar agora. Tente novamente."
-      );
+      // Se a API não estiver com SMTP configurado, o e-mail do visitante não pode
+      // virar beco sem saída: abre o cliente de e-mail com tudo preenchido.
+      const mailto = `mailto:ttayronne.dev@gmail.com?subject=${encodeURIComponent(
+        `Contato pelo portfólio: ${formData.subject}`
+      )}&body=${encodeURIComponent(
+        `Nome: ${formData.name}\nEmail: ${formData.email}\n\n${formData.message}`
+      )}`;
+      window.location.href = mailto;
+      toast.error("O envio pelo site falhou. Abri seu e-mail com a mensagem pronta.");
       console.error(error);
     } finally {
       setIsSubmitting(false);
@@ -157,7 +174,7 @@ export default function Home() {
   };
 
   const inputClass =
-    "w-full rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground/60 transition-colors focus:border-brand focus:outline-none disabled:opacity-60";
+    "w-full rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground transition-colors focus:border-brand focus:outline-none disabled:opacity-60";
   const labelClass =
     "mb-2 block font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground";
 
@@ -300,7 +317,7 @@ export default function Home() {
                     </span>
                     <h4 className="mt-2 font-display text-base">{entry.role}</h4>
                     <p className="mt-0.5 text-sm text-muted-foreground">{entry.place}</p>
-                    <p className="mt-2 text-sm leading-relaxed text-muted-foreground/80">
+                    <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
                       {entry.detail}
                     </p>
                   </li>
@@ -370,16 +387,17 @@ export default function Home() {
                 <span className="font-mono text-xs text-muted-foreground">{project.index}</span>
 
                 <div>
-                  <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
                     <h3 className="font-display text-2xl transition-colors group-hover:text-brand md:text-3xl">
-                      {project.name}
+                      <Link href={`/projetos/${project.slug}`}>{project.name}</Link>
                     </h3>
                     <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-brand">
                       {project.tagline}
                     </span>
                     {project.status ? (
-                      <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground/70">
-                        · {project.status}
+                      <span className="inline-flex items-center gap-1.5 rounded-md border border-brand/35 bg-brand/10 px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.12em] text-brand">
+                        <span className="h-1.5 w-1.5 rounded-full bg-brand" aria-hidden="true" />
+                        {project.status}
                       </span>
                     ) : null}
                   </div>
@@ -392,7 +410,7 @@ export default function Home() {
                     {project.stack.map(tech => (
                       <span
                         key={tech}
-                        className="rounded-full border border-border px-3 py-1 font-mono text-[10px] uppercase tracking-[0.1em] text-muted-foreground"
+                        className="rounded-md border border-border bg-card px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.08em] text-muted-foreground"
                       >
                         {tech}
                       </span>
@@ -403,26 +421,33 @@ export default function Home() {
                 <div className="flex flex-wrap items-center gap-2 self-start">
                   <Link
                     href={`/projetos/${project.slug}`}
-                    className="inline-flex h-10 items-center gap-1.5 rounded-full border border-border px-4 font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground transition-colors hover:border-brand hover:text-brand"
+                    className="inline-flex h-10 items-center gap-2 rounded-lg border border-brand/40 bg-brand/10 px-4 font-mono text-[10px] uppercase tracking-[0.14em] text-brand transition-colors hover:bg-brand hover:text-primary-foreground"
                   >
                     Ver case
                     <ArrowRight className="h-3.5 w-3.5" />
                   </Link>
+                  {project.site ? (
+                    <a
+                      href={project.site}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-border px-4 font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground transition-colors hover:border-brand hover:text-brand"
+                    >
+                      <Globe className="h-3.5 w-3.5" />
+                      Site
+                    </a>
+                  ) : null}
                   {project.href ? (
                     <a
                       href={project.href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex h-10 items-center gap-1.5 rounded-full border border-border px-4 font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground transition-colors hover:border-brand hover:text-brand"
+                      className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-border px-4 font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground transition-colors hover:border-brand hover:text-brand"
                     >
                       <Github className="h-3.5 w-3.5" />
                       Código
                     </a>
-                  ) : (
-                    <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground/70">
-                      {project.status === null ? "Projeto acadêmico" : "Uso pessoal"}
-                    </span>
-                  )}
+                  ) : null}
                 </div>
               </article>
             ))}
