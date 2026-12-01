@@ -68,19 +68,19 @@ export default function Header() {
           )}
         >
           {isHome ? (
-            <a href="#top" className="flex items-center gap-2.5">
-              <span className="grid h-8 w-8 place-items-center rounded-md bg-primary text-sm font-semibold text-primary-foreground">
-                TS
-              </span>
+            <a
+              href="#top"
+              className="flex items-center gap-2.5"
+              aria-label={language === "en" ? "Tayronne Silva — home" : "Tayronne Silva — início"}
+            >
+              <img src="/images/tayronne-avatar.webp" alt="" className="h-8 w-8 rounded-full border border-border object-cover" />
               <span className="hidden text-sm font-semibold sm:block">
                 Tayronne Silva
               </span>
             </a>
           ) : (
             <Link href="/" className="flex items-center gap-2.5" aria-label={language === "en" ? "Tayronne Silva — home" : "Tayronne Silva — início"}>
-              <span className="grid h-8 w-8 place-items-center rounded-md bg-primary text-sm font-semibold text-primary-foreground">
-                TS
-              </span>
+              <img src="/images/tayronne-avatar.webp" alt="" className="h-8 w-8 rounded-full border border-border object-cover" />
               <span className="hidden text-sm font-semibold sm:block">
                 Tayronne Silva
               </span>

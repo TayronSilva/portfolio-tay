@@ -16,7 +16,6 @@ import {
   Linkedin,
   Leaf,
   Mail,
-  MapPin,
   GitBranch,
   Hexagon,
   ShieldCheck,
@@ -260,9 +259,6 @@ export default function Home() {
               <p>{t.aboutEducation}</p>
               <p>{t.aboutVolunteer}</p>
               <p>{t.aboutFinance}</p>
-              <p className="flex items-center gap-2 pt-1 text-sm">
-                <MapPin className="h-4 w-4 shrink-0 text-brand" /> {t.remote}
-              </p>
             </div>
           </div>
         </section>
