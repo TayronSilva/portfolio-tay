@@ -118,6 +118,9 @@ export default function Home() {
     message: "",
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
+  // Anti-spam: timestamp de montagem do formulário e campo honeypot.
+  const [startedAt] = useState(() => Date.now());
+  const [website, setWebsite] = useState("");
 
   // Vindo de um case (/projetos/x) para /#contato, o wouter troca a rota sem
   // rolar até a âncora — resolve aqui, depois que a página montou.
@@ -147,7 +150,7 @@ export default function Home() {
       const response = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(formData),
+        body: JSON.stringify({ ...formData, website, startedAt }),
       });
 
       if (!response.ok) {
@@ -594,6 +597,20 @@ export default function Home() {
                       rows={5}
                       className={`${inputClass} resize-none`}
                       disabled={isSubmitting}
+                    />
+                  </div>
+
+                  {/* Honeypot anti-bot: invisível para humanos */}
+                  <div className="hidden" aria-hidden="true">
+                    <label htmlFor="website">Website</label>
+                    <input
+                      id="website"
+                      name="website"
+                      type="text"
+                      value={website}
+                      onChange={e => setWebsite(e.target.value)}
+                      tabIndex={-1}
+                      autoComplete="off"
                     />
                   </div>
 
