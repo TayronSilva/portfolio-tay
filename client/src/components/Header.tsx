@@ -2,14 +2,8 @@ import { useEffect, useState } from "react";
 import { ArrowUpRight, Menu, Moon, Sun, X } from "lucide-react";
 import { Link, useLocation } from "wouter";
 import { useTheme } from "@/contexts/ThemeContext";
+import { useLanguage } from "@/contexts/LanguageContext";
 import { cn } from "@/lib/utils";
-
-const navItems = [
-  { label: "Sobre", href: "#about" },
-  { label: "Stack", href: "#stack" },
-  { label: "Projetos", href: "#projects" },
-  { label: "Contato", href: "#contact" },
-];
 
 /**
  * Na home, âncora rola a própria página. Em qualquer outra rota (cases),
@@ -45,10 +39,18 @@ function SectionLink({
 
 export default function Header() {
   const { theme, toggleTheme } = useTheme();
+  const { language, toggleLanguage, messages } = useLanguage();
   const [location] = useLocation();
   const isHome = location === "/";
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const navItems = [
+    { label: messages.nav.projects, href: "#projects" },
+    { label: messages.nav.work, href: "#work" },
+    { label: messages.nav.about, href: "#about" },
+    { label: messages.nav.tools, href: "#stack" },
+    { label: messages.nav.contact, href: "#contact" },
+  ];
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 16);
@@ -58,42 +60,39 @@ export default function Header() {
   }, []);
 
   return (
-    <header className="fixed inset-x-0 top-0 z-50">
+    <header className={cn("fixed inset-x-0 top-0 z-50 border-b transition-colors", scrolled || isOpen ? "border-border bg-background/95 backdrop-blur" : "border-transparent bg-transparent")}>
       <div className="mx-auto w-full max-w-6xl px-4 md:px-8">
         <div
           className={cn(
-            "mt-3 flex items-center justify-between gap-3 rounded-full border px-3 py-2 transition-all duration-300 md:px-5",
-            scrolled || isOpen
-              ? "border-border bg-background/85 backdrop-blur-xl"
-              : "border-transparent bg-transparent"
+            "flex min-h-16 items-center justify-between gap-3 transition-colors",
           )}
         >
           {isHome ? (
             <a href="#top" className="flex items-center gap-2.5">
-              <span className="grid h-8 w-8 place-items-center rounded-lg bg-primary font-mono text-[12px] font-semibold text-primary-foreground">
+              <span className="grid h-8 w-8 place-items-center rounded-md bg-primary text-sm font-semibold text-primary-foreground">
                 TS
               </span>
-              <span className="hidden font-display text-sm font-medium sm:block">
+              <span className="hidden text-sm font-semibold sm:block">
                 Tayronne Silva
               </span>
             </a>
           ) : (
-            <Link href="/" className="flex items-center gap-2.5" aria-label="Tayronne Silva — início">
-              <span className="grid h-8 w-8 place-items-center rounded-lg bg-primary font-mono text-[12px] font-semibold text-primary-foreground">
+            <Link href="/" className="flex items-center gap-2.5" aria-label={language === "en" ? "Tayronne Silva — home" : "Tayronne Silva — início"}>
+              <span className="grid h-8 w-8 place-items-center rounded-md bg-primary text-sm font-semibold text-primary-foreground">
                 TS
               </span>
-              <span className="hidden font-display text-sm font-medium sm:block">
+              <span className="hidden text-sm font-semibold sm:block">
                 Tayronne Silva
               </span>
             </Link>
           )}
 
-          <nav className="hidden items-center gap-7 md:flex">
+          <nav className="hidden items-center gap-5 lg:flex">
             {navItems.map((item) => (
               <SectionLink
                 key={item.href}
                 href={item.href}
-                className="font-mono text-[11px] uppercase tracking-[0.18em] text-muted-foreground transition-colors hover:text-foreground"
+                className="text-sm text-muted-foreground transition-colors hover:text-foreground"
               >
                 {item.label}
               </SectionLink>
@@ -104,7 +103,7 @@ export default function Header() {
             <button
               type="button"
               onClick={toggleTheme}
-              aria-label={theme === "dark" ? "Ativar tema claro" : "Ativar tema escuro"}
+              aria-label={theme === "dark" ? messages.theme.light : messages.theme.dark}
               className="grid h-9 w-9 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
             >
               {theme === "dark" ? (
@@ -114,20 +113,35 @@ export default function Header() {
               )}
             </button>
 
+            <button
+              type="button"
+              onClick={toggleLanguage}
+              aria-label={messages.language.switch}
+              title={messages.language.switch}
+              className="inline-flex h-9 items-center gap-1.5 rounded-md px-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+            >
+              <img
+                src={language === "pt" ? "/flags/us.svg" : "/flags/br.svg"}
+                alt=""
+                className="h-4 w-6 rounded-sm object-cover"
+              />
+              <span>{messages.language.code}</span>
+            </button>
+
             <SectionLink
               href="#contact"
-              className="hidden items-center gap-1.5 rounded-full bg-primary px-4 py-2 font-mono text-[11px] uppercase tracking-[0.14em] text-primary-foreground transition-opacity hover:opacity-90 sm:flex"
+              className="hidden items-center gap-1.5 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90 sm:flex"
             >
-              Conversar
+              {messages.nav.talk}
               <ArrowUpRight className="h-3.5 w-3.5" />
             </SectionLink>
 
             <button
               type="button"
               onClick={() => setIsOpen((open) => !open)}
-              aria-label="Abrir menu"
+              aria-label={isOpen ? messages.menu.close : messages.menu.open}
               aria-expanded={isOpen}
-              className="grid h-9 w-9 place-items-center rounded-full text-foreground transition-colors hover:bg-secondary md:hidden"
+              className="grid h-9 w-9 place-items-center rounded-md text-foreground transition-colors hover:bg-secondary lg:hidden"
             >
               {isOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
@@ -135,13 +149,13 @@ export default function Header() {
         </div>
 
         {isOpen && (
-          <nav className="mt-2 overflow-hidden rounded-2xl border border-border bg-card p-2 md:hidden">
+          <nav className="border-t border-border bg-background px-2 py-2 lg:hidden">
             {navItems.map((item) => (
               <SectionLink
                 key={item.href}
                 href={item.href}
                 onClick={() => setIsOpen(false)}
-                className="flex items-center justify-between rounded-xl px-4 py-3 font-mono text-xs uppercase tracking-[0.16em] text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+                className="flex items-center justify-between rounded-md px-3 py-3 text-sm text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
               >
                 {item.label}
                 <ArrowUpRight className="h-3.5 w-3.5" />

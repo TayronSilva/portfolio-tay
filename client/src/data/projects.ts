@@ -1,5 +1,3 @@
-export type ProjectStatus = string | null;
-
 export interface ProjectImage {
   src: string;
   alt: string;
@@ -29,10 +27,8 @@ export interface Project {
   index: string;
   name: string;
   tagline: string;
-  status: ProjectStatus;
   description: string;
   role: string;
-  period: string;
   stack: string[];
   href: string | null;
   site?: string | null;
@@ -45,16 +41,14 @@ export const projects: Project[] = [
     index: "01",
     name: "TransVeículos",
     tagline: "Gestão de frotas",
-    status: "Concluído",
     role: "Backend e modelagem de dados",
-    period: "Projeto acadêmico · 2024",
     description:
       "Sistema de gestão de frotas com modelagem de banco de dados, autenticação, controle de documentos veiculares, gestão logística e dashboards operacionais.",
     stack: ["Java", "Spring Boot", "Spring Security", "MySQL", "REST"],
     href: "https://github.com/TayronSilva/TransVeiculos-Legacy",
     case: {
       problem:
-        "Empresas de transporte precisavam controlar veículos, documentos (CNH, CRLV), manutenções e rotas em planilhas e papéis, com alto risco de vencimento de documentos e retrabalho.",
+        "O projeto acadêmico parte de um cenário de transporte em que veículos, documentos (CNH, CRLV), manutenções e rotas precisam ser controlados em um só lugar.",
       solution:
         "Backend em Java/Spring Boot com APIs REST para cadastro de veículos, motoristas e documentos, autenticação com Spring Security, alertas de vencimento e dashboards operacionais para a gestão logística.",
       architecture:
@@ -100,11 +94,9 @@ export const projects: Project[] = [
     index: "02",
     name: "Vagas Bot",
     tagline: "Scraper + bot Discord",
-    status: "Em produção · voluntário",
     role: "Backend, scraping e deploy",
-    period: "Comunidade Juninhos · 2025–atual",
     description:
-      "Bot e scraper que capturam vagas de tecnologia em portais (MeuPadrinho, Remotar, Gupy), deduplicam no MongoDB e enviam notificações formatadas no Discord da comunidade Juninhos, onde atuo voluntariamente. Arquitetura em monorepo (bot, API e worker de scraping) com deploy no Render.",
+      "Bot para o Discord da Comunidade Juninhos. Um worker busca vagas no MeuPadrinho, Remotar e Gupy, remove duplicatas no MongoDB e publica os anúncios. Participo do projeto de forma voluntária.",
     stack: ["Node.js", "TypeScript", "Discord.js", "MongoDB", "Express", "Cheerio", "Docker"],
     href: null,
     case: {
@@ -127,11 +119,9 @@ export const projects: Project[] = [
     index: "03",
     name: "Claritas",
     tagline: "Arrecadação e permanência estudantil",
-    status: "Hackathon · demo no ar",
     role: "Full-stack (produto, API e front)",
-    period: "Projeto de hackathon · 2026",
     description:
-      "Plataforma que pega a economia gerada na cobrança das mensalidades e devolve isso como bolsa de permanência estudantil, com regra de distribuição pública e trilha de auditoria na Solana. Monorepo NestJS + React, rodando de verdade com mil alunos de demonstração.",
+      "Plataforma criada em hackathon para transformar parte da economia na cobrança de mensalidades em bolsas estudantis. A demonstração navegável usa dados fictícios e registra decisões para auditoria.",
     stack: ["NestJS", "Prisma", "PostgreSQL", "React", "TypeScript", "Tailwind", "Solana", "JWT"],
     href: "https://github.com/TayronSilva/Claritas",
     site: "https://frontend-theta-three-83.vercel.app",
@@ -233,9 +223,7 @@ export const projects: Project[] = [
     index: "04",
     name: "Bode Code",
     tagline: "Educação em tecnologia",
-    status: "Acadêmico",
     role: "Desenvolvimento e apresentação",
-    period: "CEFET/RJ · SEPEX 2023 e 2024",
     description:
       "Projetos desenvolvidos durante a formação técnica no CEFET/RJ e apresentados na SEPEX por dois anos consecutivos: um sistema de almoxarifado hospitalar em Java/MySQL (2023) e o Bode Code, que conectava investidores e empreendedores no ambiente escolar (2024).",
     stack: ["Java", "modelagem de dados", "integração de sistemas"],
@@ -260,9 +248,7 @@ export const projects: Project[] = [
     index: "05",
     name: "TaeBot",
     tagline: "Bot de WhatsApp multifunções",
-    status: "Uso pessoal",
     role: "Projeto pessoal, do zero",
-    period: "Uso pessoal · 2024–atual",
     description:
       "Framework modular de bot para WhatsApp sobre Baileys, com ~150 comandos organizados por permissão (dono, admin, membro), stickers animados, downloads, transcrição local com Whisper e integrações com Gemini/OpenAI. Usado por mim e amigos próximos.",
     stack: ["Node.js", "Baileys", "WhatsApp Web", "ffmpeg", "Gemini", "OpenAI", "@xenova/transformers"],

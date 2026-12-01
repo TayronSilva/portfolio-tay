@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 14">
+  <defs>
+    <pattern id="stripes" width="20" height="2.154" patternUnits="userSpaceOnUse">
+      <rect width="20" height="1.077" fill="#fff" />
+      <rect y="1.077" width="20" height="1.077" fill="#b22234" />
+    </pattern>
+    <pattern id="stars" width="2.3" height="2" patternUnits="userSpaceOnUse">
+      <circle cx=".55" cy=".55" r=".34" fill="#fff" />
+      <circle cx="1.7" cy="1.5" r=".34" fill="#fff" />
+    </pattern>
+  </defs>
+  <rect width="20" height="14" fill="#b22234" />
+  <rect width="20" height="14" fill="url(#stripes)" />
+  <rect width="8.2" height="7.55" fill="#3c3b6e" />
+  <rect width="8.2" height="7.55" fill="url(#stars)" />
+</svg>

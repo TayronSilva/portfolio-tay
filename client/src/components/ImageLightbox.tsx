@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, X, ZoomIn, ZoomOut } from "lucide-react";
 import type { ProjectImage } from "@/data/projects";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface ImageLightboxProps {
   images: ProjectImage[];
@@ -20,6 +21,8 @@ const arrowClass =
  * (teclado inclusive) e alterna entre "caber na tela" e tamanho real.
  */
 export default function ImageLightbox({ images, index, onChange, onClose }: ImageLightboxProps) {
+  const { language, messages } = useLanguage();
+  const t = messages.project.lightbox;
   const closeRef = useRef<HTMLButtonElement>(null);
   const [zoomed, setZoomed] = useState(false);
   const image = images[index];
@@ -86,14 +89,14 @@ export default function ImageLightbox({ images, index, onChange, onClose }: Imag
             className={controlClass}
             onClick={() => setZoomed((value) => !value)}
             aria-pressed={zoomed}
-            aria-label={zoomed ? "Caber na tela" : "Ver no tamanho real"}
+            aria-label={zoomed ? t.fit : t.actual}
           >
             {zoomed ? <ZoomOut className="h-3.5 w-3.5" /> : <ZoomIn className="h-3.5 w-3.5" />}
-            <span className="hidden sm:inline">{zoomed ? "Caber na tela" : "Tamanho real"}</span>
+            <span className="hidden sm:inline">{zoomed ? t.fit : t.actual}</span>
           </button>
-          <button ref={closeRef} type="button" className={controlClass} onClick={onClose} aria-label="Fechar imagem">
+          <button ref={closeRef} type="button" className={controlClass} onClick={onClose} aria-label={t.close}>
             <X className="h-3.5 w-3.5" />
-            <span className="hidden sm:inline">Fechar</span>
+            <span className="hidden sm:inline">{t.close}</span>
           </button>
         </div>
       </div>
@@ -128,7 +131,7 @@ export default function ImageLightbox({ images, index, onChange, onClose }: Imag
                 event.stopPropagation();
                 go(-1);
               }}
-              aria-label="Imagem anterior"
+              aria-label={t.previous}
             >
               <ChevronLeft className="h-4 w-4" />
             </button>
@@ -139,7 +142,7 @@ export default function ImageLightbox({ images, index, onChange, onClose }: Imag
                 event.stopPropagation();
                 go(1);
               }}
-              aria-label="Próxima imagem"
+              aria-label={t.next}
             >
               <ChevronRight className="h-4 w-4" />
             </button>
@@ -156,10 +159,10 @@ export default function ImageLightbox({ images, index, onChange, onClose }: Imag
         </p>
         <p className="mt-1 text-center font-mono text-[9px] uppercase tracking-[0.14em] text-muted-foreground/70">
           <span className="sm:hidden">
-            Toque na imagem para {zoomed ? "caber na tela" : "ver no tamanho real"}
+            {t.touch} {zoomed ? t.fit.toLocaleLowerCase(language === "en" ? "en" : "pt-BR") : t.actual.toLocaleLowerCase(language === "en" ? "en" : "pt-BR")}
           </span>
           <span className="hidden sm:inline">
-            Clique na imagem para {zoomed ? "ajustar" : "ver no tamanho real"} · ← → navegam · Esc fecha
+            {t.click} {zoomed ? t.fit.toLocaleLowerCase(language === "en" ? "en" : "pt-BR") : t.actual.toLocaleLowerCase(language === "en" ? "en" : "pt-BR")} · ← → {language === "en" ? "browse" : "navegam"} · Esc {language === "en" ? "closes" : "fecha"}
           </span>
         </p>
       </div>
